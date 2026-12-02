@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlmodel import Session, func, select
 
@@ -9,6 +12,7 @@ from risk_engine import calculate_risk, classify_risk
 
 
 app = FastAPI()
+WEB_PAGE = Path(__file__).parent / "static" / "index.html"
 
 
 class AssetRiskAssessment(BaseModel):
@@ -30,8 +34,13 @@ class AssetWithoutRiskAssessment(BaseModel):
     severity: str
 
 
-@app.get("/")
-def home():
+@app.get("/", response_class=FileResponse)
+def home() -> FileResponse:
+    return FileResponse(WEB_PAGE, media_type="text/html")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
     return {
         "application": "Attack Surface Correlator",
         "status": "running",

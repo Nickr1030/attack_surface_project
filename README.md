@@ -40,11 +40,12 @@ The dashboard includes asset-name search, asset details, correlated CVE/CVSS ent
 
 ## API
 
-Run the API locally and open the interactive documentation at `http://127.0.0.1:8000/docs`.
+Run the API locally and open its HTML dashboard at `http://127.0.0.1:8000`. The interactive API documentation is at `http://127.0.0.1:8000/docs`.
 
 | Method and path | Behavior |
 | --- | --- |
-| `GET /` | Service status. |
+| `GET /` | HTML dashboard for the API data. |
+| `GET /health` | JSON service status. |
 | `GET /assets` | List all stored assets. |
 | `GET /assets/{id}` | Return one asset; a missing ID returns HTTP 404. |
 | `GET /vulnerabilities` | List all stored vulnerabilities. |
@@ -146,7 +147,7 @@ Start the dashboard in another terminal:
 .\venv\Scripts\python.exe -m streamlit run dashboard.py
 ```
 
-The API is available at `http://127.0.0.1:8000` and the dashboard at `http://localhost:8501`.
+The API and its HTML dashboard are available at `http://127.0.0.1:8000`; the separate Streamlit dashboard is at `http://localhost:8501`.
 
 To run the tests:
 

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attack Surface Correlator</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #f3f6fa; }
+      body { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+      h1 { margin-bottom: .25rem; }
+      .muted { color: #596579; }
+      .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+      .card, section { background: white; border: 1px solid #dce3ed; border-radius: 10px; padding: 1rem; }
+      .metric { font-size: 1.7rem; font-weight: 700; }
+      section { margin: 1rem 0; overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: .7rem; border-bottom: 1px solid #e8edf3; }
+      th { color: #596579; font-size: .85rem; }
+      button { border: 0; border-radius: 5px; background: #175cd3; color: white; padding: .45rem .7rem; cursor: pointer; }
+      button:hover { background: #1249a8; }
+      #error { color: #b42318; }
+      #error:empty { display: none; }
+      #risk-result { margin-top: .5rem; }
+      a { color: #175cd3; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Attack Surface Correlator</h1>
+      <p class="muted">Asset inventory and known vulnerability overview</p>
+      <p><a href="/docs">API documentation</a></p>
+    </header>
+    <p id="error" role="alert"></p>
+    <div class="metrics" aria-label="Summary">
+      <div class="card"><div class="muted">Assets</div><div class="metric" id="asset-count">—</div></div>
+      <div class="card"><div class="muted">Vulnerabilities</div><div class="metric" id="vulnerability-count">—</div></div>
+      <div class="card"><div class="muted">Critical assets</div><div class="metric" id="critical-count">—</div></div>
+    </div>
+    <section>
+      <h2>Assets</h2>
+      <table>
+        <thead><tr><th>Name</th><th>Vendor</th><th>Product</th><th>IP address</th><th>Criticality</th><th>Risk</th></tr></thead>
+        <tbody id="assets"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+      <p id="risk-result" aria-live="polite"></p>
+    </section>
+    <section>
+      <h2>Vulnerabilities</h2>
+      <table>
+        <thead><tr><th>CVE</th><th>Vendor</th><th>Product</th><th>CVSS</th><th>Ransomware</th></tr></thead>
+        <tbody id="vulnerabilities"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </section>
+    <script>
+      const errorBox = document.getElementById("error");
+
+      async function getJson(path) {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}`);
+        return response.json();
+      }
+
+      function cell(row, value) {
+        const td = document.createElement("td");
+        td.textContent = value ?? "";
+        row.append(td);
+        return td;
+      }
+
+      async function showRisk(assetId) {
+        const result = document.getElementById("risk-result");
+        result.textContent = "Loading risk assessment…";
+        try {
+          const risk = await getJson(`/assets/${assetId}/risk`);
+          result.textContent = `${risk.asset_name}: ${risk.severity} risk (score ${risk.risk_score})`;
+        } catch (error) {
+          result.textContent = "";
+          errorBox.textContent = error.message;
+        }
+      }
+
+      async function loadDashboard() {
+        try {
+          const [stats, assets, vulnerabilities] = await Promise.all([
+            getJson("/stats"),
+            getJson("/assets"),
+            getJson("/vulnerabilities")
+          ]);
+          document.getElementById("asset-count").textContent = stats.assets;
+          document.getElementById("vulnerability-count").textContent = stats.vulnerabilities;
+          document.getElementById("critical-count").textContent = stats.critical_assets;
+
+          const assetRows = document.getElementById("assets");
+          assetRows.replaceChildren();
+          if (assets.length === 0) {
+            const row = assetRows.insertRow();
+            const empty = cell(row, "No assets found.");
+            empty.colSpan = 6;
+          }
+          for (const asset of assets) {
+            const row = assetRows.insertRow();
+            cell(row, asset.asset_name);
+            cell(row, asset.vendor);
+            cell(row, asset.product);
+            cell(row, asset.ip_address);
+            cell(row, asset.criticality);
+            const action = cell(row, "");
+            const button = document.createElement("button");
+            button.textContent = "Assess";
+            button.addEventListener("click", () => showRisk(asset.id));
+            action.append(button);
+          }
+
+          const vulnerabilityRows = document.getElementById("vulnerabilities");
+          vulnerabilityRows.replaceChildren();
+          if (vulnerabilities.length === 0) {
+            const row = vulnerabilityRows.insertRow();
+            const empty = cell(row, "No vulnerabilities found.");
+            empty.colSpan = 5;
+          }
+          for (const vulnerability of vulnerabilities) {
+            const row = vulnerabilityRows.insertRow();
+            cell(row, vulnerability.cve_id);
+            cell(row, vulnerability.vendor);
+            cell(row, vulnerability.product);
+            cell(row, vulnerability.cvss_score);
+            cell(row, vulnerability.ransomware_flag ? "Yes" : "No");
+          }
+        } catch (error) {
+          errorBox.textContent = error.message;
+        }
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>
