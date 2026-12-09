@@ -135,6 +135,14 @@ New-Item -ItemType Directory -Force data
 
 The database URL is `sqlite:///data/attack_surface.db`. Initialize the schema after creating the `data` directory, and run the commands below from the project root so the relative SQLite path resolves correctly.
 
+To add the synthetic demo asset and vulnerability to the local database:
+
+```powershell
+.\venv\Scripts\python.exe seed_demo_data.py
+```
+
+The demo CVE (`CVE-2099-1001`) is synthetic and does not represent a real vulnerability. Running this command adds records to the database used by the app; existing records with the same asset name or CVE ID are left unchanged.
+
 Start the API in one terminal:
 
 ```powershell
