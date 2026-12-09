@@ -36,7 +36,7 @@ The screenshot below was captured from the running Streamlit app. It shows the c
 
 ![Attack Surface Correlator dashboard](docs/images/dashboard.png)
 
-The dashboard includes asset-name search, asset details, correlated CVE/CVSS entries, and a color-coded risk severity. Search filters the displayed assets while the totals continue to reflect the full database.
+The dashboard includes a form to add assets with their name, vendor, product, IP address, and criticality. New assets are saved to SQLite and appear in the asset list with a generated risk-assessment JSON containing the asset ID, vulnerability count, highest CVSS, ransomware exposure, risk score, and severity. Risk fields are calculated from stored vendor-matched vulnerabilities; they are not entered manually. The dashboard also includes asset-name search, asset details, correlated CVE/CVSS entries, and a color-coded risk severity. Search filters the displayed assets while the totals continue to reflect the full database.
 
 ## API
 
