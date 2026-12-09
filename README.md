@@ -133,7 +133,7 @@ New-Item -ItemType Directory -Force data
 .\venv\Scripts\python.exe -c "from database import init_db; init_db()"
 ```
 
-The database URL is `sqlite:///data/attack_surface.db`. Initialize the schema after creating the `data` directory, and run the commands below from the project root so the relative SQLite path resolves correctly.
+The dashboard creates the `data` directory and initializes the SQLite schema on startup. The database is stored at `data/attack_surface.db` beside the application files. SQLite storage on hosted platforms may be temporary and can be reset when the app restarts or redeploys.
 
 To add the synthetic demo asset and vulnerability to the local database:
 

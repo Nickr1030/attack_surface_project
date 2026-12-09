@@ -2,7 +2,7 @@ import streamlit as st
 from sqlmodel import Session, select
 
 from correlator import correlate_asset
-from database import engine
+from database import engine, init_db
 from models import Asset, Vulnerability
 from risk_engine import calculate_risk, classify_risk
 
@@ -12,6 +12,8 @@ st.set_page_config(
 )
 
 st.title("Attack Surface Correlator")
+
+init_db()
 
 st.success("Dashboard Loaded Successfully")
 
