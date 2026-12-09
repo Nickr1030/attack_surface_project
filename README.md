@@ -36,7 +36,7 @@ The screenshot below was captured from the running Streamlit app. It shows the c
 
 ![Attack Surface Correlator dashboard](docs/images/dashboard.png)
 
-The dashboard includes asset-name search, asset details, correlated CVE/CVSS entries, and a color-coded risk severity. Search filters the displayed assets while the totals continue to reflect the full database.
+The dashboard includes a form to add assets with their name, vendor, product, IP address, and criticality. New assets are saved to SQLite and appear in the asset list with a generated risk-assessment JSON containing the asset ID, vulnerability count, highest CVSS, ransomware exposure, risk score, and severity. Risk fields are calculated from stored vendor-matched vulnerabilities; they are not entered manually. The dashboard also includes asset-name search, asset details, correlated CVE/CVSS entries, and a color-coded risk severity. Search filters the displayed assets while the totals continue to reflect the full database.
 
 ## API
 
@@ -133,7 +133,15 @@ New-Item -ItemType Directory -Force data
 .\venv\Scripts\python.exe -c "from database import init_db; init_db()"
 ```
 
-The database URL is `sqlite:///data/attack_surface.db`. Initialize the schema after creating the `data` directory, and run the commands below from the project root so the relative SQLite path resolves correctly.
+The dashboard creates the `data` directory and initializes the SQLite schema on startup. The database is stored at `data/attack_surface.db` beside the application files. SQLite storage on hosted platforms may be temporary and can be reset when the app restarts or redeploys.
+
+To add the synthetic demo asset and vulnerability to the local database:
+
+```powershell
+.\venv\Scripts\python.exe seed_demo_data.py
+```
+
+The demo CVE (`CVE-2099-1001`) is synthetic and does not represent a real vulnerability. Running this command adds records to the database used by the app; existing records with the same asset name or CVE ID are left unchanged.
 
 Start the API in one terminal:
 
